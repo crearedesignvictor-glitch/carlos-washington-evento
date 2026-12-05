@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables (never commit real credentials)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel/
+
+# Logs & OS
+npm-debug.log*
+.DS_Store
+Thumbs.db
