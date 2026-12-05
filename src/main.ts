@@ -1,11 +1,6 @@
 import './styles.css';
 import { captureUtmParams } from './utm.ts';
-import {
-  applyConsent,
-  getSavedConsent,
-  initConsentDefaults,
-  trackVerifiedConversion,
-} from './tracking.ts';
+import { trackVerifiedConversion } from './tracking.ts';
 
 interface ApiSignupResponse {
   ok: boolean;
@@ -92,7 +87,6 @@ function syncCanonicalAndSeo(): void {
 function initApp(): void {
   syncCanonicalAndSeo();
   const utmData = captureUtmParams();
-  initConsentDefaults();
 
   const form = document.querySelector<HTMLFormElement>('#inscricao');
   const statusEl = document.querySelector<HTMLElement>('#status');
@@ -109,25 +103,16 @@ function initApp(): void {
   const heroSection = document.querySelector<HTMLElement>('.hero');
   const mobileCta = document.querySelector<HTMLElement>('#mobileCTA');
 
-  const cookieBanner = document.querySelector<HTMLElement>('#cookieBanner');
-  const acceptCookiesBtn = document.querySelector<HTMLButtonElement>('#acceptCookiesBtn');
-  const essentialCookiesBtn = document.querySelector<HTMLButtonElement>('#essentialCookiesBtn');
-  const openCookiePrefsBtn = document.querySelector<HTMLButtonElement>('#openCookiePrefsBtn');
-
   const lgpdModal = document.querySelector<HTMLElement>('#lgpdModal');
   const lgpdOpenTriggers = document.querySelectorAll<HTMLButtonElement>('[data-open-lgpd]');
   const lgpdCloseTriggers = document.querySelectorAll<HTMLButtonElement>('[data-close-lgpd]');
 
   let signupCompleted = false;
 
-  function isCookieBannerVisible(): boolean {
-    return Boolean(cookieBanner && !cookieBanner.classList.contains('hidden'));
-  }
-
   function updateMobileCta(): void {
     if (!mobileCta || !heroSection) return;
     const heroInView = heroSection.getBoundingClientRect().bottom > 80;
-    const shouldHide = heroInView || isCookieBannerVisible() || signupCompleted;
+    const shouldHide = heroInView || signupCompleted;
     mobileCta.classList.toggle('hide', shouldHide);
   }
 
@@ -154,31 +139,6 @@ function initApp(): void {
   // Phone mask
   phoneInput?.addEventListener('input', () => {
     phoneInput.value = formatBrazilianPhone(phoneInput.value);
-  });
-
-  // Cookie consent banner
-  if (cookieBanner) {
-    const saved = getSavedConsent();
-    if (!saved) {
-      cookieBanner.classList.remove('hidden');
-    }
-  }
-
-  acceptCookiesBtn?.addEventListener('click', () => {
-    applyConsent('granted');
-    cookieBanner?.classList.add('hidden');
-    updateMobileCta();
-  });
-
-  essentialCookiesBtn?.addEventListener('click', () => {
-    applyConsent('essential');
-    cookieBanner?.classList.add('hidden');
-    updateMobileCta();
-  });
-
-  openCookiePrefsBtn?.addEventListener('click', () => {
-    cookieBanner?.classList.remove('hidden');
-    updateMobileCta();
   });
 
   // LGPD Privacy Policy Modal
